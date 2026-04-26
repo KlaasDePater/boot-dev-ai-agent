@@ -1,13 +1,15 @@
 import os
 import argparse
+from prompts import *
+from config import *
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
 def main():
-    print("Hello from ai-agent!")
+    print(f"Hello from ai-agent {model_name}!")
 
-    parser = argparse.ArgumentParser(description="Gemini-2.5-flash")
+    parser = argparse.ArgumentParser(description="Chatbot")
     parser.add_argument("user_prompt", type=str, help="User prompt")
     parser.add_argument("--verbose", action="store_true", help="Enable verbose output")
     args = parser.parse_args()
@@ -21,7 +23,14 @@ def main():
 
     client = genai.Client(api_key=api_key)
 
-    response = client.models.generate_content(model="gemini-2.5-flash",contents=messages)
+    response = client.models.generate_content(
+        model=model_name,
+        contents=messages,
+        config=types.GenerateContentConfig(
+            system_instruction=system_prompt,
+            temperature=0
+        )
+    )
     if response.usage_metadata == None:
         raise RuntimeError("API response did not contain the expected metadata!")
     
