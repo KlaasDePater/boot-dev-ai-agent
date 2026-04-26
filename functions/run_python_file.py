@@ -1,5 +1,6 @@
 import os
 import subprocess
+from google.genai import types
 
 def run_python_file(working_directory, file_path, args=None):
     try:
@@ -27,3 +28,26 @@ def run_python_file(working_directory, file_path, args=None):
         return output
     except Exception as e:
         return f"Error: executing Python file: {e}"
+    
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Runs a specified Python file with specified arguments. Returns message if exit code is non-zero, and stdin or stderr if produced, and a message if neither stdin nor stderr was produced.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="Path of the Python file relative to the working directory.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                description="Array of arguments to be passed with the filepath. Default is None.",
+                items=types.Schema(
+                    type=types.Type.STRING,
+                    description="Argument to be passed with the filepath."
+                ),
+            ),
+        },
+        required=["file_path"],
+    ),
+)

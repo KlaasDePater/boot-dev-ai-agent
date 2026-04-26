@@ -5,6 +5,8 @@ from config import *
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from call_functions import available_functions
+from functions.call_function import call_function
 
 def main():
     print(f"Hello from ai-agent {model_name}!")
@@ -15,6 +17,7 @@ def main():
     args = parser.parse_args()
 
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
+    function_results = []
 
     load_dotenv()
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -27,8 +30,8 @@ def main():
         model=model_name,
         contents=messages,
         config=types.GenerateContentConfig(
-            system_instruction=system_prompt,
-            temperature=0
+            tools=[available_functions],
+            system_instruction=system_prompt
         )
     )
     if response.usage_metadata == None:
@@ -38,7 +41,21 @@ def main():
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
-    print(response.text)
+    if response.function_calls != None:
+        for function_call in response.function_calls:
+            result = call_function(function_call)
+            if len(result.parts) == 0:
+                raise Exception(f"Result of function call {function_call.name} has an empty parts list!")
+            if result.parts[0].function_response == None:
+                raise Exception(f"Result of function call {function_call.name} function_response is None!")
+            if result.parts[0].function_response.response == None:
+                raise Exception(f"Result of function call {function_call.name} has a function_response, but the response is None!")
+            function_results.append(result.parts[0])
+            if args.verbose:
+                print(f"-> {result.parts[0].function_response.response}")
+    else:
+        print(response.text)
+
 
 if __name__ == "__main__":
     main()
