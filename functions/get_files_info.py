@@ -17,4 +17,4 @@ def get_files_info(working_directory, directory="."):
             files_info.append(f"- {item}: file_size={os.path.getsize(item_path)} bytes, is_dir={os.path.isdir(item_path)}")
         return "\n".join(files_info)
     except Exception as e:
-        print(f"Error: {e}")
+        return f"Error: {e}"
